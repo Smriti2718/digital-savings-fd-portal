@@ -11,4 +11,5 @@ public class Customer
     public UserRole Role { get; set; } = UserRole.Customer;
     public DateTime CreatedAt { get; set; }
     public SavingsAccount? Account { get; set; }
+    public List<FixedDeposit> FixedDeposits { get; set; } = [];
 }

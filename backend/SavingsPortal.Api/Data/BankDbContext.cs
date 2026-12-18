@@ -8,7 +8,7 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<SavingsAccount> SavingsAccounts => Set<SavingsAccount>();
     public DbSet<AccountTransaction> Transactions => Set<AccountTransaction>();
-
+    public DbSet<FixedDeposit> FixedDeposits => Set<FixedDeposit>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Customer>(e =>
@@ -44,6 +44,35 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
 
             e.HasOne(x => x.Account)
              .WithMany(a => a.Transactions)
+             .HasForeignKey(x => x.SavingsAccountId)
+             .OnDelete(DeleteBehavior.Restrict);
+        });
+
+                modelBuilder.Entity<FixedDeposit>(e =>
+        {
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_FixedDeposits_Principal", "[Principal] > 0");
+                t.HasCheckConstraint("CK_FixedDeposits_Tenure", "[TenureMonths] > 0");
+                t.HasCheckConstraint("CK_FixedDeposits_Dates", "[MaturityDate] > [StartDate]");
+            });
+            e.Property(x => x.FdNumber).HasMaxLength(20);
+            e.HasIndex(x => x.FdNumber).IsUnique();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Principal).HasPrecision(18, 2);
+            e.Property(x => x.AnnualInterestRate).HasPrecision(5, 2);
+            e.Property(x => x.MaturityAmount).HasPrecision(18, 2);
+            e.Property(x => x.PayoutAmount).HasPrecision(18, 2);
+            e.Property(x => x.PenaltyAmount).HasPrecision(18, 2);
+            e.HasIndex(x => new { x.Status, x.MaturityDate });
+
+            e.HasOne(x => x.Customer)
+             .WithMany(c => c.FixedDeposits)
+             .HasForeignKey(x => x.CustomerId)
+             .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.Account)
+             .WithMany()
              .HasForeignKey(x => x.SavingsAccountId)
              .OnDelete(DeleteBehavior.Restrict);
         });

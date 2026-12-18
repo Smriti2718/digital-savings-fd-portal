@@ -1,6 +1,6 @@
 namespace SavingsPortal.Api.Domain;
 
-public enum TransactionType { Deposit, Withdrawal, InterestCredit }
+public enum TransactionType { Deposit, Withdrawal, InterestCredit, FdOpen, FdMaturity, FdPrematureClosure }
 
 public class AccountTransaction
 {

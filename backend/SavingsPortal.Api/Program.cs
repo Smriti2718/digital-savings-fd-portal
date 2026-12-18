@@ -27,6 +27,8 @@ builder.Services.AddSingleton<TokenService>();
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
 
+builder.Services.Configure<FdOptions>(builder.Configuration.GetSection("FixedDeposit"));
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

@@ -2,8 +2,11 @@ namespace SavingsPortal.Api.Domain;
 
 public static class Ledger
 {
-    public static bool IsCredit(TransactionType type) =>
-        type is TransactionType.Deposit or TransactionType.InterestCredit;
+        public static bool IsCredit(TransactionType type) =>
+        type is TransactionType.Deposit
+            or TransactionType.InterestCredit
+            or TransactionType.FdMaturity
+            or TransactionType.FdPrematureClosure;
 
     public static AccountTransaction Post(
         SavingsAccount account, TransactionType type, decimal amount, string description, DateTime utcNow)

@@ -16,7 +16,7 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218094412_AddAccountRowVersion";
+    public override string LastMigrationId => "20261218184349_AddFixedDeposits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -107,6 +107,86 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Customers");
             });
 
+        modelBuilder.Entity("SavingsPortal.Api.Domain.FixedDeposit", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("AnnualInterestRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<DateOnly?>("ClosedOn")
+                    .HasColumnType("date");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("CustomerId")
+                    .HasColumnType("int");
+
+                b.Property<string>("FdNumber")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<decimal>("MaturityAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<DateOnly>("MaturityDate")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("PayoutAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal?>("PenaltyAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("Principal")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<int>("SavingsAccountId")
+                    .HasColumnType("int");
+
+                b.Property<DateOnly>("StartDate")
+                    .HasColumnType("date");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<int>("TenureMonths")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CustomerId");
+
+                b.HasIndex("FdNumber")
+                    .IsUnique();
+
+                b.HasIndex("SavingsAccountId");
+
+                b.HasIndex("Status", "MaturityDate");
+
+                b.ToTable("FixedDeposits", t =>
+                    {
+                        t.HasCheckConstraint("CK_FixedDeposits_Dates", "[MaturityDate] > [StartDate]");
+
+                        t.HasCheckConstraint("CK_FixedDeposits_Principal", "[Principal] > 0");
+
+                        t.HasCheckConstraint("CK_FixedDeposits_Tenure", "[TenureMonths] > 0");
+                    });
+            });
+
         modelBuilder.Entity("SavingsPortal.Api.Domain.SavingsAccount", b =>
             {
                 var id = b.Property<int>("Id")
@@ -161,6 +241,25 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Account");
             });
 
+        modelBuilder.Entity("SavingsPortal.Api.Domain.FixedDeposit", b =>
+            {
+                b.HasOne("SavingsPortal.Api.Domain.Customer", "Customer")
+                    .WithMany("FixedDeposits")
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("SavingsPortal.Api.Domain.SavingsAccount", "Account")
+                    .WithMany()
+                    .HasForeignKey("SavingsAccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Account");
+
+                b.Navigation("Customer");
+            });
+
         modelBuilder.Entity("SavingsPortal.Api.Domain.SavingsAccount", b =>
             {
                 b.HasOne("SavingsPortal.Api.Domain.Customer", "Customer")
@@ -175,6 +274,8 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("SavingsPortal.Api.Domain.Customer", b =>
             {
                 b.Navigation("Account");
+
+                b.Navigation("FixedDeposits");
             });
 
         modelBuilder.Entity("SavingsPortal.Api.Domain.SavingsAccount", b =>
