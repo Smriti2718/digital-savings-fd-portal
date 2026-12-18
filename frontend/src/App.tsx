@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
 import type { LoginResponse } from './api'
 
 function loadSession(): LoginResponse | null {
@@ -27,7 +28,7 @@ function App() {
         </span>
         <button onClick={handleLogout}>Sign out</button>
       </header>
-      <p>Dashboard coming in Step 5c…</p>
+      {session.role === 'Customer' ? <Dashboard /> : <p>Admin panel coming in Step 8…</p>}
     </main>
   )
 }
