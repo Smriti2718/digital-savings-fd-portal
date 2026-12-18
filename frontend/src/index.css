@@ -9,3 +9,15 @@ button { padding: 10px 14px; border: 0; border-radius: 8px; background: #1d4ed8;
 button:disabled { opacity: 0.6; cursor: default; }
 .error { color: #b91c1c; margin: 0; }
 .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.dashboard { display: grid; gap: 16px; }
+.muted { color: #6b7280; margin: 0; }
+.balance { font-size: 36px; font-weight: 700; margin: 4px 0 0; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; }
+button.secondary { background: #4b5563; }
+.success { color: #047857; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+.num { text-align: right; }
+.credit { color: #047857; }
+.debit { color: #b91c1c; }
