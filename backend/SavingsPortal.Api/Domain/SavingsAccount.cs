@@ -10,5 +10,6 @@ public class SavingsAccount
     public string AccountNumber { get; set; } = "";
     public decimal Balance { get; set; }
     public DateOnly OpenedOn { get; set; }
+    public byte[] RowVersion { get; set; } = [];
     public List<AccountTransaction> Transactions { get; set; } = [];
 }

@@ -16,7 +16,7 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218085350_InitialCreate";
+    public override string LastMigrationId => "20261218094412_AddAccountRowVersion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -129,6 +129,12 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateOnly>("OpenedOn")
                     .HasColumnType("date");
+
+                b.Property<byte[]>("RowVersion")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
 
                 b.HasKey("Id");
 

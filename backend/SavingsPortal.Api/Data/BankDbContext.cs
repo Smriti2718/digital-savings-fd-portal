@@ -30,6 +30,7 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
             e.Property(x => x.AccountNumber).HasMaxLength(20);
             e.HasIndex(x => x.AccountNumber).IsUnique();
             e.Property(x => x.Balance).HasPrecision(18, 2);
+            e.Property(x => x.RowVersion).IsRowVersion();
         });
 
         modelBuilder.Entity<AccountTransaction>(e =>
