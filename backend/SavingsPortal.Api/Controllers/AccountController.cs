@@ -1,24 +1,27 @@
 using Microsoft.AspNetCore.Mvc;
 using SavingsPortal.Api.Domain;
 using SavingsPortal.Api.Services;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SavingsPortal.Api.Controllers;
 
 public record AmountRequest(decimal Amount);
 
+[Authorize(Roles = "Customer")]
 [ApiController]
 [Route("api/account")]
 public class AccountController(AccountService accounts) : ControllerBase
 {
-    // TEMPORARY until login in Step 4: every request acts as customer 1.
-    private const int DemoCustomerId = 1;
+    // The customer id comes ONLY from the signed token, never from the request.
+    private int CustomerId => int.Parse(User.FindFirstValue("sub")!);
 
     [HttpGet]
     public async Task<ActionResult<AccountSummaryDto>> GetSummary()
     {
         try
         {
-            return await accounts.GetSummaryAsync(DemoCustomerId);
+            return await accounts.GetSummaryAsync(CustomerId);
         }
         catch (DomainException ex)
         {
@@ -31,7 +34,7 @@ public class AccountController(AccountService accounts) : ControllerBase
     {
         try
         {
-            return await accounts.DepositAsync(DemoCustomerId, request.Amount);
+            return await accounts.DepositAsync(CustomerId, request.Amount);
         }
         catch (DomainException ex)
         {
@@ -44,7 +47,7 @@ public class AccountController(AccountService accounts) : ControllerBase
     {
         try
         {
-            return await accounts.WithdrawAsync(DemoCustomerId, request.Amount);
+            return await accounts.WithdrawAsync(CustomerId, request.Amount);
         }
         catch (DomainException ex)
         {
