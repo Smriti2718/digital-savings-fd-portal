@@ -115,6 +115,7 @@ export interface DepositReport {
 export interface BankClock {
   bankDate: string
   offsetDays: number
+  canAdvance: boolean
 }
 
 export interface InterestRun {

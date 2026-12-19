@@ -16,9 +16,11 @@ builder.Services.AddOpenApi();
 
 // ---- Database ----
 builder.Services.AddDbContext<BankDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("BankDb")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("BankDb"),
+        // Azure SQL's free database sleeps when idle; retrying gives it time to wake up.
+        sql => sql.EnableRetryOnFailure(maxRetryCount: 8, maxRetryDelay: TimeSpan.FromSeconds(15), errorNumbersToAdd: null)));
 
-// ---- Clock: real time plus a demo offset (only movable in Development) ----
+// ---- Clock: real time plus a demo offset (movable in Development, or with Demo:AllowClockAdvance) ----
 var demoClock = new DemoClock();
 builder.Services.AddSingleton(demoClock);
 builder.Services.AddSingleton<TimeProvider>(demoClock);
@@ -71,16 +73,17 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 var app = builder.Build();
 
-// ---- Demo data (Development only) ----
-if (app.Environment.IsDevelopment())
+// ---- Demo data: on in Development; a live demo can turn it on with Seed:DemoData ----
+if (app.Configuration.GetValue<bool>("Seed:DemoData"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<BankDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Customer>>();
     await DbSeeder.SeedAsync(db, hasher);
-
-    app.MapOpenApi();
 }
+
+if (app.Environment.IsDevelopment())
+    app.MapOpenApi();
 
 // ---- Request pipeline (order matters) ----
 app.UseExceptionHandler();

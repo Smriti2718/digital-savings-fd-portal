@@ -1,18 +1,53 @@
 # Savings & FD Portal
 
-A digital banking portal for savings accounts and fixed deposits (FDs).
+A full-stack banking portal where customers manage savings and fixed deposits (FDs), and bank staff run interest and track deposits.
 
-- **Customers** deposit and withdraw money, get FD quotes, open FDs and close them early.
-- **Admins** see deposit totals, customers and active FDs, and run the interest job.
-- **Interest** is accrued, credited monthly and paid on FD maturity by a background job.
+[![CI](https://github.com/Smriti2718/digital-savings-fd-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/Smriti2718/digital-savings-fd-portal/actions/workflows/ci.yml)
+![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)
+![React 19](https://img.shields.io/badge/React-19-087EA4)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-2025-A4262C)
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and the interest rules.
+<!-- Demo video: paste your link below, then delete this line and the closing arrow line.
+**Demo video:** [Watch the demo](PASTE_YOUR_VIDEO_LINK_HERE)
+-->
+
+## Screenshots
+
+Sample data only.
+
+| Customer dashboard | Fixed deposit quote |
+| --- | --- |
+| ![Savings balance, balance over time and the split between savings and FDs](docs/screenshots/dashboard.png) | ![FD rates, a quote and a graph of how the FD grows](docs/screenshots/fixed-deposits.png) |
+| **Admin panel** | **Sign in** |
+| ![Deposit totals, deposits by customer, FD maturities and interest credited](docs/screenshots/admin.png) | ![Sign-in page](docs/screenshots/login.png) |
+
+## Features
+
+- **Savings account:** deposit, withdraw, recent transactions and a graph of the balance over time
+- **Fixed deposits:** rates by tenure, quotes with a growth graph, and early closure with the penalty shown first
+- **Interest job:** accrues savings interest, credits it monthly and pays out matured FDs
+- **Admin panel:** deposit totals, customers, active FDs, interest runs and graphs
+- **SQL reports:** FD maturity check, interest accrued but not yet credited, and deposits per customer
+- **Tests:** 31 automated tests, run by GitHub Actions on every push to `main`
+
+## Highlights for reviewers
+
+| What | Where |
+| --- | --- |
+| Every balance change goes through one function, which blocks overdrafts and records a transaction | [`Ledger.cs`](backend/SavingsPortal.Api/Domain/Ledger.cs) |
+| Interest can run any number of times without paying twice | [`InterestService.cs`](backend/SavingsPortal.Api/Services/InterestService.cs) |
+| Opening an FD and debiting savings are saved together, or not at all | [`FixedDepositService.cs`](backend/SavingsPortal.Api/Services/FixedDepositService.cs) |
+| A `rowversion` column stops two simultaneous requests from overwriting each other | [`BankDbContext.cs`](backend/SavingsPortal.Api/Data/BankDbContext.cs) |
+| Customer and admin roles are enforced by the API, and the customer ID comes only from the signed token | [`AccountController.cs`](backend/SavingsPortal.Api/Controllers/AccountController.cs) |
+| A movable demo clock shows FD maturity without waiting months | [`DemoClock.cs`](backend/SavingsPortal.Api/Infrastructure/DemoClock.cs) |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, the interest rules and known limitations.
 
 ## Tech stack
 
 | Part | Technology |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite |
+| Frontend | React 19, TypeScript, Vite, Recharts |
 | Backend | ASP.NET Core (.NET 11), EF Core 11, JWT authentication |
 | Database | SQL Server, in Docker |
 | Tests | xUnit, EF Core InMemory, `FakeTimeProvider` |
@@ -82,6 +117,7 @@ These are sample accounts for local use only.
 | --- | --- | --- | --- |
 | POST | `/api/auth/login` | Public | Sign in and get a token |
 | GET | `/api/account` | Customer | Balance and recent transactions |
+| GET | `/api/account/balance-history` | Customer | End-of-day balances for the graph |
 | POST | `/api/account/deposit` | Customer | Deposit money |
 | POST | `/api/account/withdraw` | Customer | Withdraw money |
 | GET | `/api/fixed-deposits/product` | Customer | FD limits and rate slabs |
@@ -96,7 +132,7 @@ These are sample accounts for local use only.
 | POST | `/api/admin/interest/run` | Admin | Run interest now |
 | GET | `/api/admin/interest/runs` | Admin | Recent interest runs |
 | GET | `/api/admin/clock` | Admin | Current bank date |
-| POST | `/api/admin/clock/advance` | Admin | Move the bank date forward (Development only) |
+| POST | `/api/admin/clock/advance` | Admin | Move the bank date forward (Development, or `Demo:AllowClockAdvance`) |
 
 Business errors return HTTP 400 with `{ "error": "..." }`.
 

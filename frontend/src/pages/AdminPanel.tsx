@@ -173,30 +173,36 @@ export default function AdminPanel() {
           </button>
         </p>
         <h3>Bank date: {formatDate(clock.bankDate)}</h3>
-        <p className="muted">
-          {clock.offsetDays === 0 ? 'Same as the real date.' : `${clock.offsetDays} day(s) ahead of the real date.`}{' '}
-          Demo only: the date can only move forward. Restarting the API resets it, but interest already paid stays paid.
-        </p>
-        <form
-          className="row"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void handleAdvance()
-          }}
-        >
-          <input
-            type="number"
-            min="1"
-            max="1000"
-            step="1"
-            aria-label="Days to move forward"
-            value={days}
-            onChange={(e) => setDays(e.target.value)}
-          />
-          <button type="submit" className="secondary" disabled={busy || !validDays}>
-            Move date forward (days)
-          </button>
-        </form>
+        {clock.canAdvance === false ? (
+          <p className="muted">Moving the date is turned off on this server.</p>
+        ) : (
+          <>
+            <p className="muted">
+              {clock.offsetDays === 0 ? 'Same as the real date.' : `${clock.offsetDays} day(s) ahead of the real date.`}{' '}
+              Demo only: the date can only move forward. Restarting the API resets it, but interest already paid stays paid.
+            </p>
+            <form
+              className="row"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void handleAdvance()
+              }}
+            >
+              <input
+                type="number"
+                min="1"
+                max="1000"
+                step="1"
+                aria-label="Days to move forward"
+                value={days}
+                onChange={(e) => setDays(e.target.value)}
+              />
+              <button type="submit" className="secondary" disabled={busy || !validDays}>
+                Move date forward (days)
+              </button>
+            </form>
+          </>
+        )}
       </section>
 
       <section className="card scroll">

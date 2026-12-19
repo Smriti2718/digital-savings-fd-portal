@@ -90,7 +90,7 @@ Admin runs are always logged. Scheduled runs are logged only when they change so
 
 Services get the time from .NET's `TimeProvider`, never directly from the system clock. Business dates use India time (`Asia/Kolkata`); timestamps are stored in UTC.
 
-`DemoClock` is a `TimeProvider` with an offset that an admin can move forward, so month-end interest and FD maturity can be shown without waiting. The endpoint works only in Development. The offset is held in memory and resets when the API restarts, but processed dates stay in the database. After a restart, interest does not accrue again until the bank date passes the last processed date.
+`DemoClock` is a `TimeProvider` with an offset that an admin can move forward, so month-end interest and FD maturity can be shown without waiting. It works in Development, or when `Demo:AllowClockAdvance` is turned on for a live demo. The offset is held in memory and resets when the API restarts, but processed dates stay in the database. After a restart, interest does not accrue again until the bank date passes the last processed date.
 
 ## Security
 

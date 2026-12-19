@@ -2,7 +2,11 @@ namespace SavingsPortal.Api.Services;
 
 public static class BankCalendar
 {
-    private static readonly TimeZoneInfo India = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+    // "Asia/Kolkata" is the standard name; older Windows servers only know "India Standard Time".
+    private static readonly TimeZoneInfo India =
+        TimeZoneInfo.TryFindSystemTimeZoneById("Asia/Kolkata", out var zone)
+            ? zone
+            : TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
 
     // The India calendar date of a UTC timestamp.
     public static DateOnly DateOf(DateTime utc) =>

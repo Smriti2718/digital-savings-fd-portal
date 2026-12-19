@@ -8,7 +8,7 @@ namespace SavingsPortal.Api.Controllers;
 
 public record AdvanceClockRequest(int Days);
 
-public record ClockDto(DateOnly BankDate, double OffsetDays);
+public record ClockDto(DateOnly BankDate, double OffsetDays, bool CanAdvance);
 
 [ApiController]
 [Route("api/admin")]
@@ -18,8 +18,12 @@ public class AdminController(
     AdminService admin,
     DemoClock demoClock,
     TimeProvider clock,
-    IWebHostEnvironment env) : ControllerBase
+    IWebHostEnvironment env,
+    IConfiguration config) : ControllerBase
 {
+    // The demo clock moves only in Development, unless a live demo turns it on in its settings.
+    private bool CanAdvanceClock => env.IsDevelopment() || config.GetValue<bool>("Demo:AllowClockAdvance");
+
     [HttpGet("customers")]
     public Task<List<CustomerRowDto>> Customers() => admin.CustomersAsync();
 
@@ -38,13 +42,13 @@ public class AdminController(
     public Task<List<InterestRunDto>> RecentRuns() => interest.RecentRunsAsync();
 
     [HttpGet("clock")]
-    public ClockDto GetClock() => new(BankCalendar.Today(clock), demoClock.Offset.TotalDays);
+    public ClockDto GetClock() => new(BankCalendar.Today(clock), demoClock.Offset.TotalDays, CanAdvanceClock);
 
-    // Demo only: move the bank's date forward. Disabled outside Development.
+    // Demo only: move the bank's date forward.
     [HttpPost("clock/advance")]
     public ActionResult<ClockDto> AdvanceClock(AdvanceClockRequest request)
     {
-        if (!env.IsDevelopment())
+        if (!CanAdvanceClock)
             return NotFound();
         if (request.Days is < 1 or > 1000)
             return BadRequest(new { error = "Days must be between 1 and 1000." });
