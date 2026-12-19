@@ -124,20 +124,3 @@ The tests do not need Docker or a database.
    dotnet ef database drop --force --project backend/SavingsPortal.Api
    dotnet ef database update --project backend/SavingsPortal.Api
    ```
-
-3. Start the API and the frontend. Do not restart the API during the demo, because that resets the bank date.
-
-**Demo** (amounts assume a clean database)
-
-1. Sign in as Asha and deposit ₹1,00,000. Then try to withdraw ₹2,00,000: it is refused.
-2. Open a 12-month FD of ₹50,000. The quote shows 6.90% and ₹53,540.30 at maturity.
-3. Open a 3-month FD of ₹20,000. It matures at ₹20,275.00.
-4. Preview closing the 12-month FD early to show the payout and penalty, then cancel.
-5. Sign in as the admin. Show the totals, customers and active FDs.
-6. Move the date forward 31 days and run interest: savings interest is credited.
-7. Run interest again: it adds ₹0, because each day is paid only once.
-8. Move the date forward 90 more days and run interest: the 3-month FD matures.
-9. Sign in as Asha and show the interest credits and the FD payout in her transactions.
-10. Finish with `db/reports.sql` and the architecture note.
-
-If **Run interest now** shows ₹0 after a date change, the hourly job may have run first. Its row appears under **Recent interest runs**, triggered by `scheduler`.
