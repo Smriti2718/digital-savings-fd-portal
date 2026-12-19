@@ -89,7 +89,7 @@ export default function Dashboard() {
             </thead>
             <tbody>
               {account.recentTransactions.map((t) => {
-                const isCredit = t.type !== 'Withdrawal'
+                const isCredit = t.isCredit
                 return (
                   <tr key={t.id}>
                     <td>{new Date(t.createdAt).toLocaleString('en-IN')}</td>

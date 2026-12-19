@@ -1,6 +1,7 @@
 export interface Transaction {
   id: number
   type: string
+  isCredit: boolean
   amount: number
   balanceAfter: number
   description: string
@@ -20,6 +21,52 @@ export interface LoginResponse {
   role: 'Customer' | 'Admin'
 }
 
+export interface RateSlab {
+  minMonths: number
+  maxMonths: number
+  rate: number
+}
+
+export interface FdProduct {
+  minAmount: number
+  maxAmount: number
+  prematurePenaltyPercent: number
+  rateSlabs: RateSlab[]
+}
+
+export interface FdQuote {
+  principal: number
+  tenureMonths: number
+  annualInterestRate: number
+  startDate: string
+  maturityDate: string
+  maturityAmount: number
+  interestEarned: number
+}
+
+export interface FixedDeposit {
+  id: number
+  fdNumber: string
+  principal: number
+  annualInterestRate: number
+  tenureMonths: number
+  startDate: string
+  maturityDate: string
+  maturityAmount: number
+  status: 'Active' | 'Matured' | 'ClosedPremature'
+  closedOn: string | null
+  payoutAmount: number | null
+  penaltyAmount: number | null
+}
+
+export interface ClosureQuote {
+  daysHeld: number
+  applicableRate: number
+  interestPaid: number
+  penaltyAmount: number
+  payoutAmount: number
+}
+
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -33,6 +80,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     },
   })
 
+    // Token expired or invalid: log out and go back to the login page.
+  if (response.status === 401 && token) {
+    sessionStorage.clear()
+    window.location.reload()
+  }
+
+  
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new Error(body?.error ?? `Request failed (${response.status})`)
@@ -61,4 +115,22 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ amount }),
     }),
+
+  getFdProduct: () => request<FdProduct>('/api/fixed-deposits/product'),
+
+  quoteFd: (amount: number, tenureMonths: number) =>
+    request<FdQuote>(`/api/fixed-deposits/quote?amount=${amount}&tenureMonths=${tenureMonths}`),
+
+  listFds: () => request<FixedDeposit[]>('/api/fixed-deposits'),
+
+  openFd: (amount: number, tenureMonths: number) =>
+    request<FixedDeposit>('/api/fixed-deposits', {
+      method: 'POST',
+      body: JSON.stringify({ amount, tenureMonths }),
+    }),
+
+  closureQuote: (id: number) => request<ClosureQuote>(`/api/fixed-deposits/${id}/closure-quote`),
+
+  closeFd: (id: number) =>
+    request<FixedDeposit>(`/api/fixed-deposits/${id}/close`, { method: 'POST' }),
 }

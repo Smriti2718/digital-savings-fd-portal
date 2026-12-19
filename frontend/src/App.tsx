@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import FixedDeposits from './pages/FixedDeposits'
 import type { LoginResponse } from './api'
+
+type Page = 'account' | 'fds'
 
 function loadSession(): LoginResponse | null {
   const saved = sessionStorage.getItem('session')
@@ -10,10 +13,12 @@ function loadSession(): LoginResponse | null {
 
 function App() {
   const [session, setSession] = useState<LoginResponse | null>(loadSession)
+  const [page, setPage] = useState<Page>('account')
 
   function handleLogout() {
     sessionStorage.clear()
     setSession(null)
+    setPage('account')
   }
 
   if (!session) {
@@ -28,7 +33,22 @@ function App() {
         </span>
         <button onClick={handleLogout}>Sign out</button>
       </header>
-      {session.role === 'Customer' ? <Dashboard /> : <p>Admin panel coming in Step 8…</p>}
+
+      {session.role === 'Customer' ? (
+        <>
+          <nav className="tabs">
+            <button className={page === 'account' ? '' : 'secondary'} onClick={() => setPage('account')}>
+              Savings account
+            </button>
+            <button className={page === 'fds' ? '' : 'secondary'} onClick={() => setPage('fds')}>
+              Fixed deposits
+            </button>
+          </nav>
+          {page === 'account' ? <Dashboard /> : <FixedDeposits />}
+        </>
+      ) : (
+        <p>Admin panel coming in Step 8…</p>
+      )}
     </main>
   )
 }

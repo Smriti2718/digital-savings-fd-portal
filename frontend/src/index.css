@@ -21,3 +21,10 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; font-
 .num { text-align: right; }
 .credit { color: #047857; }
 .debit { color: #b91c1c; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.quote { background: #eff6ff; border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.quote p { margin: 4px 0 10px; }
+.warning { border: 2px solid #f59e0b; }
+button.danger { background: #b91c1c; }
+button.small { padding: 4px 10px; font-size: 13px; }
