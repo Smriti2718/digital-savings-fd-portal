@@ -16,7 +16,7 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218184349_AddFixedDeposits";
+    public override string LastMigrationId => "20261219101751_AddSavingsInterest";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -187,6 +187,51 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("SavingsPortal.Api.Domain.InterestRunLog", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("AccountsAccrued")
+                    .HasColumnType("int");
+
+                b.Property<int>("AccountsCredited")
+                    .HasColumnType("int");
+
+                b.Property<DateOnly>("AsOfDate")
+                    .HasColumnType("date");
+
+                b.Property<decimal>("FdPayout")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<int>("FdsMatured")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("InterestAccrued")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("decimal(18,4)");
+
+                b.Property<decimal>("InterestCredited")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<DateTime>("RunAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("TriggeredBy")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.HasKey("Id");
+
+                b.ToTable("InterestRunLogs");
+            });
+
         modelBuilder.Entity("SavingsPortal.Api.Domain.SavingsAccount", b =>
             {
                 var id = b.Property<int>("Id")
@@ -200,12 +245,26 @@ partial class BankDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
 
+                b.Property<decimal>("AccruedInterest")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("decimal(18,4)");
+
+                b.Property<decimal>("AnnualInterestRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
                 b.Property<decimal>("Balance")
                     .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
                 b.Property<int>("CustomerId")
                     .HasColumnType("int");
+
+                b.Property<DateOnly>("LastAccrualDate")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("LastInterestCreditDate")
+                    .HasColumnType("date");
 
                 b.Property<DateOnly>("OpenedOn")
                     .HasColumnType("date");

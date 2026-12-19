@@ -46,4 +46,16 @@ public class InterestCalculatorTests
         Assert.Equal(0m, result.InterestPaid);
         Assert.Equal(50_000m, result.PayoutAmount);
     }
+
+    [Fact]
+    public void SavingsInterest_100000_at_3_50_for_30_days()
+    {
+        Assert.Equal(287.6712m, InterestCalculator.SavingsInterest(100_000m, 3.50m, 30));
+    }
+
+    [Fact]
+    public void SavingsInterest_zero_days_is_zero()
+    {
+        Assert.Equal(0m, InterestCalculator.SavingsInterest(100_000m, 3.50m, 0));
+    }
 }

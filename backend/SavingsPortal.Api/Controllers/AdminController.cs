@@ -1,0 +1,45 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SavingsPortal.Api.Infrastructure;
+using SavingsPortal.Api.Services;
+
+namespace SavingsPortal.Api.Controllers;
+
+public record AdvanceClockRequest(int Days);
+
+public record ClockDto(DateOnly BankDate, double OffsetDays);
+
+[ApiController]
+[Route("api/admin")]
+[Authorize(Roles = "Admin")]
+public class AdminController(
+    InterestService interest,
+    DemoClock demoClock,
+    TimeProvider clock,
+    IWebHostEnvironment env) : ControllerBase
+{
+    // Manual trigger: same code path as the scheduler.
+    [HttpPost("interest/run")]
+    public Task<InterestRunDto> RunInterest() =>
+        interest.RunAsync($"admin: {User.FindFirstValue("name")}");
+
+    [HttpGet("interest/runs")]
+    public Task<List<InterestRunDto>> RecentRuns() => interest.RecentRunsAsync();
+
+    [HttpGet("clock")]
+    public ClockDto GetClock() => new(BankCalendar.Today(clock), demoClock.Offset.TotalDays);
+
+    // Demo only: move the bank's date forward. Disabled outside Development.
+    [HttpPost("clock/advance")]
+    public ActionResult<ClockDto> AdvanceClock(AdvanceClockRequest request)
+    {
+        if (!env.IsDevelopment())
+            return NotFound();
+        if (request.Days is < 1 or > 1000)
+            return BadRequest(new { error = "Days must be between 1 and 1000." });
+
+        demoClock.Advance(TimeSpan.FromDays(request.Days));
+        return GetClock();
+    }
+}

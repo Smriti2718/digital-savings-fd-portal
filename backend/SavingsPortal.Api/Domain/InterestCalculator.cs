@@ -49,4 +49,13 @@ public static class InterestCalculator
 
         return new PrematureClosureResult(daysHeld, applicableRate, interestPaid, penalty, payout);
     }
+
+    // Simple interest on a balance for a number of days: balance * rate * days / 365, kept to 4 decimals.
+    public static decimal SavingsInterest(decimal balance, decimal annualRatePercent, int days)
+    {
+        if (days <= 0 || balance <= 0)
+            return 0m;
+
+        return Math.Round(balance * annualRatePercent / 100m * days / 365m, 4, MidpointRounding.AwayFromZero);
+    }
 }

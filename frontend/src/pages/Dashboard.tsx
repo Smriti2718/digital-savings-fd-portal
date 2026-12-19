@@ -42,8 +42,13 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <section className="card">
-        <p className="muted">Savings account {account.accountNumber}</p>
+        <p className="muted">
+          Savings account {account.accountNumber} · {account.annualInterestRate}% p.a.
+        </p>
         <p className="balance">{inr.format(account.balance)}</p>
+        <p className="muted">
+          Interest earned, not yet credited: {inr.format(account.accruedInterest)} (credited monthly)
+        </p>
       </section>
 
       <section className="card">

@@ -12,6 +12,7 @@ public static class DbSeeder
             return;
 
         var now = DateTime.UtcNow;
+        var today = DateOnly.FromDateTime(now);
 
         var asha = new Customer
         {
@@ -23,7 +24,10 @@ public static class DbSeeder
             {
                 AccountNumber = "SB0000000001",
                 Balance = 0,
-                OpenedOn = DateOnly.FromDateTime(now)
+                OpenedOn = today,
+                AnnualInterestRate = 3.50m,
+                LastAccrualDate = today,
+                LastInterestCreditDate = today
             }
         };
         asha.PasswordHash = hasher.HashPassword(asha, "Customer@123");

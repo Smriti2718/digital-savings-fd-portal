@@ -1,38 +1,48 @@
-using Microsoft.EntityFrameworkCore;
-using SavingsPortal.Api.Data;
-using SavingsPortal.Api.Services;
-using Microsoft.AspNetCore.Identity;
-using SavingsPortal.Api.Domain;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using SavingsPortal.Api.Data;
+using SavingsPortal.Api.Domain;
 using SavingsPortal.Api.Infrastructure;
+using SavingsPortal.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// ---- Web ----
 builder.Services.AddControllers();
+builder.Services.AddOpenApi();
 
+// ---- Database ----
 builder.Services.AddDbContext<BankDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("BankDb")));
 
-builder.Services.AddSingleton(TimeProvider.System);
+// ---- Clock: real time plus a demo offset (only movable in Development) ----
+var demoClock = new DemoClock();
+builder.Services.AddSingleton(demoClock);
+builder.Services.AddSingleton<TimeProvider>(demoClock);
+
+// ---- Settings ----
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+builder.Services.Configure<FdOptions>(builder.Configuration.GetSection("FixedDeposit"));
+builder.Services.Configure<InterestJobOptions>(builder.Configuration.GetSection("InterestJob"));
+
+// ---- Application services ----
+builder.Services.AddSingleton<IPasswordHasher<Customer>, PasswordHasher<Customer>>();
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<FixedDepositService>();
-builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<InterestService>();
+builder.Services.AddHostedService<InterestJob>();
 
-builder.Services.AddOpenApi();
-builder.Services.AddSingleton<IPasswordHasher<Customer>, PasswordHasher<Customer>>();
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
-builder.Services.AddSingleton<TokenService>();
-
+// ---- Errors: business-rule errors become 400 { "error": "..." } ----
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+// ---- Authentication (JWT) ----
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
-
-builder.Services.Configure<FdOptions>(builder.Configuration.GetSection("FixedDeposit"));
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -50,6 +60,7 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// ---- CORS: only the React app's origin ----
 var allowedOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
@@ -59,23 +70,20 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 var app = builder.Build();
 
+// ---- Demo data (Development only) ----
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<BankDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Customer>>();
     await DbSeeder.SeedAsync(db, hasher);
-}
 
-
-if (app.Environment.IsDevelopment())
-{
     app.MapOpenApi();
 }
 
+// ---- Request pipeline (order matters) ----
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
-
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

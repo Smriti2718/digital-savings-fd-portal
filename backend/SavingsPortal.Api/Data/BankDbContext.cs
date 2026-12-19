@@ -9,6 +9,8 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
     public DbSet<SavingsAccount> SavingsAccounts => Set<SavingsAccount>();
     public DbSet<AccountTransaction> Transactions => Set<AccountTransaction>();
     public DbSet<FixedDeposit> FixedDeposits => Set<FixedDeposit>();
+    public DbSet<InterestRunLog> InterestRunLogs => Set<InterestRunLog>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Customer>(e =>
@@ -31,6 +33,8 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
             e.HasIndex(x => x.AccountNumber).IsUnique();
             e.Property(x => x.Balance).HasPrecision(18, 2);
             e.Property(x => x.RowVersion).IsRowVersion();
+            e.Property(x => x.AnnualInterestRate).HasPrecision(5, 2);
+            e.Property(x => x.AccruedInterest).HasPrecision(18, 4);
         });
 
         modelBuilder.Entity<AccountTransaction>(e =>
@@ -48,7 +52,7 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
              .OnDelete(DeleteBehavior.Restrict);
         });
 
-                modelBuilder.Entity<FixedDeposit>(e =>
+        modelBuilder.Entity<FixedDeposit>(e =>
         {
             e.ToTable(t =>
             {
@@ -75,6 +79,14 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
              .WithMany()
              .HasForeignKey(x => x.SavingsAccountId)
              .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InterestRunLog>(e =>
+        {
+            e.Property(x => x.TriggeredBy).HasMaxLength(100);
+            e.Property(x => x.InterestAccrued).HasPrecision(18, 4);
+            e.Property(x => x.InterestCredited).HasPrecision(18, 2);
+            e.Property(x => x.FdPayout).HasPrecision(18, 2);
         });
     }
 }

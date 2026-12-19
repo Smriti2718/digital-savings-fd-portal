@@ -11,6 +11,8 @@ export interface Transaction {
 export interface AccountSummary {
   accountNumber: string
   balance: number
+  annualInterestRate: number
+  accruedInterest: number
   recentTransactions: Transaction[]
 }
 

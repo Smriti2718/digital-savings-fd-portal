@@ -6,7 +6,8 @@ namespace SavingsPortal.Api.Services;
 
 public record TransactionDto(long Id, string Type, bool IsCredit, decimal Amount, decimal BalanceAfter, string Description, DateTime CreatedAt);
 
-public record AccountSummaryDto(string AccountNumber, decimal Balance, List<TransactionDto> RecentTransactions);
+public record AccountSummaryDto(string AccountNumber, decimal Balance, decimal AnnualInterestRate,
+    decimal AccruedInterest, List<TransactionDto> RecentTransactions);
 
 public class AccountService(BankDbContext db, TimeProvider clock)
 {
@@ -21,7 +22,8 @@ public class AccountService(BankDbContext db, TimeProvider clock)
             .Select(t => ToDto(t))
             .ToListAsync();
 
-        return new AccountSummaryDto(account.AccountNumber, account.Balance, recent);
+        return new AccountSummaryDto(account.AccountNumber, account.Balance, account.AnnualInterestRate,
+            account.AccruedInterest, recent);
     }
 
     public Task<TransactionDto> DepositAsync(int customerId, decimal amount) =>
