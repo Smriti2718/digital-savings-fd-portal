@@ -1,10 +1,36 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { ActiveFdRow, BankClock, CustomerRow, DepositReport, InterestRun } from '../api'
+import ColumnChart from '../charts/ColumnChart'
+import CustomerDepositsChart from '../charts/CustomerDepositsChart'
+import { formatDate, inr } from '../format'
 
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
-const formatDate = (date: string) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+// Maturity amount of active FDs for this month and the next 12, counted from the bank's date.
+function maturitySchedule(fds: ActiveFdRow[], bankDate: string) {
+  const [year, month] = bankDate.split('-').map(Number)
+  return Array.from({ length: 13 }, (_, i) => {
+    const date = new Date(year, month - 1 + i, 1)
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+    const due = fds.filter((fd) => fd.maturityDate.slice(0, 7) === key)
+    return {
+      label: date.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }),
+      value: due.reduce((sum, fd) => sum + fd.maturityAmount, 0),
+      detail: `${due.length} FD(s) maturing in ${date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`,
+    }
+  })
+}
+
+// Oldest first, and only the runs that credited something.
+function creditsByRun(runs: InterestRun[]) {
+  return [...runs]
+    .reverse()
+    .filter((run) => run.interestCredited > 0)
+    .map((run) => ({
+      label: new Date(`${run.asOfDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+      value: run.interestCredited,
+      detail: `Credited on ${formatDate(run.asOfDate)}`,
+    }))
+}
 
 interface AdminData {
   clock: BankClock
@@ -76,6 +102,10 @@ export default function AdminPanel() {
   }
 
   const { clock, report, customers, fds, runs } = data
+  const schedule = maturitySchedule(fds, clock.bankDate)
+  const hasSchedule = schedule.some((month) => month.value > 0)
+  const topCustomers = [...customers].sort((a, b) => b.totalDeposits - a.totalDeposits).slice(0, 10)
+  const credits = creditsByRun(runs)
   const dayCount = Number(days)
   const validDays = Number.isInteger(dayCount) && dayCount >= 1 && dayCount <= 1000
 
@@ -101,6 +131,35 @@ export default function AdminPanel() {
           <p className="muted">Value at maturity: {inr.format(report.totalActiveFdMaturityValue)}</p>
         </div>
       </section>
+
+      {report.totalDeposits > 0 && (
+        <section className="card">
+          <h2>Deposits by customer</h2>
+          <p className="muted">Savings balance plus active FD principal, for the 10 largest customers</p>
+          <CustomerDepositsChart customers={topCustomers} />
+        </section>
+      )}
+
+      <div className="split">
+        <section className="card">
+          <h2>FD maturity schedule</h2>
+          <p className="muted">Amount to pay out each month, over the next 12 months</p>
+          {hasSchedule ? (
+            <ColumnChart columns={schedule} color="var(--chart-fd)" description="Column chart of FD maturity amounts by month" />
+          ) : (
+            <p className="muted">No active FDs mature in the next 12 months.</p>
+          )}
+        </section>
+        <section className="card">
+          <h2>Savings interest credited</h2>
+          <p className="muted">Recent runs that credited interest, oldest to newest</p>
+          {credits.length === 0 ? (
+            <p className="muted">No interest credited yet.</p>
+          ) : (
+            <ColumnChart columns={credits} color="var(--chart-savings)" description="Column chart of savings interest credited by run" />
+          )}
+        </section>
+      </div>
 
       <section className="card">
         <h2>Interest job</h2>

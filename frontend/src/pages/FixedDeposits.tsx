@@ -1,11 +1,30 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { ClosureQuote, FdProduct, FdQuote, FixedDeposit } from '../api'
+import LineChart from '../charts/LineChart'
+import { formatDate, inr } from '../format'
 
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
+const statusLabels = { Active: 'Active', Matured: 'Matured', ClosedPremature: 'Closed early' }
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+// Value of the FD every 3 months: A = P × (1 + r/400)^(months/3). The last point is the bank's own quote.
+function growthPoints(quote: FdQuote) {
+  const months = []
+  for (let m = 0; m < quote.tenureMonths; m += 3) months.push(m)
+
+  return [...months, quote.tenureMonths].map((m) => ({
+    x: m,
+    value:
+      m === quote.tenureMonths
+        ? quote.maturityAmount
+        : Math.round(quote.principal * (1 + quote.annualInterestRate / 400) ** (m / 3) * 100) / 100,
+    detail: m === 0 ? 'On the day you open it' : `After ${m} months`,
+  }))
+}
+
+// Start, middle (on a quarter) and maturity, so the labels never crowd.
+function growthTicks(tenure: number) {
+  const middle = Math.round(tenure / 6) * 3
+  return middle > 0 && middle < tenure ? [0, middle, tenure] : [0, tenure]
 }
 
 export default function FixedDeposits() {
@@ -75,9 +94,17 @@ export default function FixedDeposits() {
       <section className="card">
         <h2>Open a fixed deposit</h2>
         {product && (
-          <p className="muted">
-            Bank rates: {product.rateSlabs.map((s) => `${s.minMonths}–${s.maxMonths} months ${s.rate}%`).join(' · ')}
-          </p>
+          <ul className="rates">
+            {product.rateSlabs.map((s) => (
+              <li
+                key={s.minMonths}
+                className={Number(tenure) >= s.minMonths && Number(tenure) <= s.maxMonths ? 'selected' : ''}
+              >
+                <strong>{s.rate}%</strong>
+                {s.minMonths}–{s.maxMonths} months
+              </li>
+            ))}
+          </ul>
         )}
         <form className="row" onSubmit={(e) => e.preventDefault()}>
           <input
@@ -85,6 +112,7 @@ export default function FixedDeposits() {
             min={product?.minAmount}
             step="1"
             placeholder="Amount in ₹"
+            aria-label="Amount in rupees"
             value={amount}
             onChange={(e) => {
               setAmount(e.target.value)
@@ -95,6 +123,7 @@ export default function FixedDeposits() {
             type="number"
             min="1"
             placeholder="Tenure in months"
+            aria-label="Tenure in months"
             value={tenure}
             onChange={(e) => {
               setTenure(e.target.value)
@@ -116,6 +145,29 @@ export default function FixedDeposits() {
               You deposit {inr.format(quote.principal)} and receive <strong>{inr.format(quote.maturityAmount)}</strong>{' '}
               (interest {inr.format(quote.interestEarned)})
             </p>
+            <h3>How this FD grows</h3>
+            <LineChart
+              points={growthPoints(quote)}
+              color="var(--chart-fd)"
+              formatX={(m) => (m === 0 ? 'Start' : `${m} mo`)}
+              ticks={growthTicks(quote.tenureMonths)}
+              labelEnd
+              description={`Line chart of the FD growing from ${inr.format(quote.principal)} to ${inr.format(quote.maturityAmount)}.`}
+            />
+            <p className="muted">If you keep it until maturity. The vertical axis does not start at zero.</p>
+            <details>
+              <summary>Show as a table</summary>
+              <table>
+                <tbody>
+                  {growthPoints(quote).map((p) => (
+                    <tr key={p.x}>
+                      <td>{p.detail}</td>
+                      <td className="num">{inr.format(p.value)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
             <button type="button" disabled={busy} onClick={() => void openFd()}>
               Confirm and open FD
             </button>
@@ -148,7 +200,7 @@ export default function FixedDeposits() {
         </section>
       )}
 
-      <section className="card">
+      <section className="card scroll">
         <h2>My fixed deposits</h2>
         {fds.length === 0 ? (
           <p className="muted">No fixed deposits yet.</p>
@@ -177,7 +229,9 @@ export default function FixedDeposits() {
                   <td className="num">
                     {fd.status === 'Active' ? inr.format(fd.maturityAmount) : `Paid ${inr.format(fd.payoutAmount ?? 0)}`}
                   </td>
-                  <td>{fd.status}</td>
+                  <td>
+                    <span className={`pill ${fd.status}`}>{statusLabels[fd.status]}</span>
+                  </td>
                   <td>
                     {fd.status === 'Active' && (
                       <button type="button" className="small secondary" disabled={busy} onClick={() => void startClosing(fd)}>

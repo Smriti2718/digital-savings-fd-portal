@@ -1,21 +1,31 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import type { AccountSummary } from '../api'
+import type { AccountSummary, BalancePoint, FixedDeposit } from '../api'
+import LineChart from '../charts/LineChart'
+import ShareBar from '../charts/ShareBar'
+import { formatDate, inr } from '../format'
 
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
+const toTime = (date: string) => new Date(`${date}T00:00:00`).getTime()
 
 export default function Dashboard() {
   const [account, setAccount] = useState<AccountSummary | null>(null)
+  const [fds, setFds] = useState<FixedDeposit[]>([])
+  const [history, setHistory] = useState<BalancePoint[] | null>(null)
   const [amount, setAmount] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    api
-      .getAccount()
-      .then(setAccount)
+    Promise.all([api.getAccount(), api.listFds()])
+      .then(([summary, deposits]) => {
+        setAccount(summary)
+        setFds(deposits)
+      })
       .catch((err: Error) => setError(err.message))
+
+    // Loaded separately: if only the graph fails, the rest of the page still works.
+    api.balanceHistory().then(setHistory, () => setHistory(null))
   }, [])
 
   async function handleTransaction(kind: 'deposit' | 'withdraw') {
@@ -28,6 +38,7 @@ export default function Dashboard() {
       setMessage(`${txn.type} of ${inr.format(txn.amount)} done. New balance: ${inr.format(txn.balanceAfter)}`)
       setAmount('')
       setAccount(await api.getAccount())
+      setHistory(await api.balanceHistory().catch(() => null))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
@@ -39,17 +50,68 @@ export default function Dashboard() {
     return error ? <p className="error">{error}</p> : <p>Loading…</p>
   }
 
+  const fdTotal = fds.filter((fd) => fd.status === 'Active').reduce((sum, fd) => sum + fd.principal, 0)
+  const trend = (history ?? []).map((p) => ({
+    x: toTime(p.date),
+    value: p.balance,
+    detail: `End of ${formatDate(p.date)}`,
+  }))
+
   return (
     <div className="dashboard">
-      <section className="card">
-        <p className="muted">
-          Savings account {account.accountNumber} · {account.annualInterestRate}% p.a.
-        </p>
+      <section className="card hero">
+        <p className="muted">Savings account {account.accountNumber}</p>
         <p className="balance">{inr.format(account.balance)}</p>
-        <p className="muted">
-          Interest earned, not yet credited: {inr.format(account.accruedInterest)} (credited monthly)
-        </p>
+        <div className="facts">
+          <div>
+            <span className="muted">Interest rate</span>
+            <strong>{account.annualInterestRate}% p.a.</strong>
+          </div>
+          <div>
+            <span className="muted">Interest earned, not yet credited</span>
+            <strong>{inr.format(account.accruedInterest)}</strong>
+          </div>
+          <div>
+            <span className="muted">Interest is credited</span>
+            <strong>Monthly</strong>
+          </div>
+        </div>
       </section>
+
+      <div className="split">
+        <section className="card">
+          <h2>Balance over time</h2>
+          <p className="muted">Savings balance at the end of each day with a transaction</p>
+          {trend.length < 2 ? (
+            <p className="muted">
+              {history ? 'The graph appears once you have transactions on two different days.' : 'Balance history is not available right now.'}
+            </p>
+          ) : (
+            <LineChart
+              points={trend}
+              color="var(--chart-savings)"
+              formatX={(x) => new Date(x).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+              step
+              fromZero
+              description={`Line chart of your savings balance over time. Balance now ${inr.format(account.balance)}.`}
+            />
+          )}
+        </section>
+
+        <section className="card">
+          <h2>Where your money is</h2>
+          <p className="muted">Savings balance and active fixed deposits</p>
+          <p className="balance">{inr.format(account.balance + fdTotal)}</p>
+          {account.balance + fdTotal > 0 && (
+            <ShareBar
+              parts={[
+                { name: 'Savings', value: account.balance, color: 'var(--chart-savings)' },
+                { name: 'Fixed deposits', value: fdTotal, color: 'var(--chart-fd)' },
+              ]}
+            />
+          )}
+        </section>
+      </div>
 
       <section className="card">
         <h2>Deposit or withdraw</h2>
@@ -59,6 +121,7 @@ export default function Dashboard() {
             min="0.01"
             step="0.01"
             placeholder="Amount in ₹"
+            aria-label="Amount in rupees"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
@@ -78,7 +141,7 @@ export default function Dashboard() {
         {error && <p className="error">{error}</p>}
       </section>
 
-      <section className="card">
+      <section className="card scroll">
         <h2>Recent transactions</h2>
         {account.recentTransactions.length === 0 ? (
           <p className="muted">No transactions yet.</p>

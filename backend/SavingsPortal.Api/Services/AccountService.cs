@@ -9,6 +9,8 @@ public record TransactionDto(long Id, string Type, bool IsCredit, decimal Amount
 public record AccountSummaryDto(string AccountNumber, decimal Balance, decimal AnnualInterestRate,
     decimal AccruedInterest, List<TransactionDto> RecentTransactions);
 
+public record BalancePointDto(DateOnly Date, decimal Balance);
+
 public class AccountService(BankDbContext db, TimeProvider clock)
 {
     public async Task<AccountSummaryDto> GetSummaryAsync(int customerId)
@@ -24,6 +26,24 @@ public class AccountService(BankDbContext db, TimeProvider clock)
 
         return new AccountSummaryDto(account.AccountNumber, account.Balance, account.AnnualInterestRate,
             account.AccruedInterest, recent);
+    }
+
+    // End-of-day balance for each day that had a transaction: the latest 180 such days, oldest first.
+    public async Task<List<BalancePointDto>> BalanceHistoryAsync(int customerId)
+    {
+        var account = await FindAccountAsync(customerId);
+
+        var rows = await db.Transactions
+            .Where(t => t.SavingsAccountId == account.Id)
+            .OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)
+            .Select(t => new { t.CreatedAt, t.BalanceAfter })
+            .ToListAsync();
+
+        return rows
+            .GroupBy(t => BankCalendar.DateOf(t.CreatedAt))
+            .Select(day => new BalancePointDto(day.Key, day.Last().BalanceAfter))
+            .TakeLast(180)
+            .ToList();
     }
 
     public Task<TransactionDto> DepositAsync(int customerId, decimal amount) =>

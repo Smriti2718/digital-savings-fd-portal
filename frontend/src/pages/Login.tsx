@@ -28,26 +28,33 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   return (
-    <form
-      className="card login"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void handleLogin()
-      }}
-    >
-      <h1>Savings &amp; FD Portal</h1>
-      <label>
-        Email
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-      </label>
-      <label>
-        Password
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-      </label>
-      {error && <p className="error">{error}</p>}
-      <button type="submit" disabled={loading}>
-        {loading ? 'Signing in…' : 'Sign in'}
-      </button>
-    </form>
+    <main className="login-page">
+      <section className="login-intro">
+        <span className="logo">₹</span>
+        <h1>Savings &amp; FD Portal</h1>
+        <p>Manage your savings account, open fixed deposits and see how your money grows.</p>
+      </section>
+      <form
+        className="card login"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void handleLogin()
+        }}
+      >
+        <h2>Sign in</h2>
+        <label>
+          Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label>
+          Password
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button type="submit" disabled={loading}>
+          {loading ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </main>
   )
 }

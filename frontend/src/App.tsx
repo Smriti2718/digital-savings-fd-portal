@@ -27,30 +27,41 @@ function App() {
   }
 
   return (
-    <main className="container">
+    <>
       <header className="topbar">
-        <span>
-          Welcome, <strong>{session.fullName}</strong> ({session.role})
-        </span>
-        <button onClick={handleLogout}>Sign out</button>
+        <div>
+          <div className="brand">
+            <span className="logo">₹</span>
+            <span>Savings &amp; FD Portal</span>
+          </div>
+          <div className="who">
+            {session.fullName}
+            <small>{session.role}</small>
+          </div>
+          <button className="small" onClick={handleLogout}>
+            Sign out
+          </button>
+        </div>
       </header>
 
-      {session.role === 'Customer' ? (
-        <>
-          <nav className="tabs">
-            <button className={page === 'account' ? '' : 'secondary'} onClick={() => setPage('account')}>
-              Savings account
-            </button>
-            <button className={page === 'fds' ? '' : 'secondary'} onClick={() => setPage('fds')}>
-              Fixed deposits
-            </button>
-          </nav>
-          {page === 'account' ? <Dashboard /> : <FixedDeposits />}
-        </>
-      ) : (
-        <AdminPanel />
-      )}
-    </main>
+      <main className="container">
+        {session.role === 'Customer' ? (
+          <>
+            <nav className="tabs">
+              <button aria-current={page === 'account' ? 'page' : undefined} onClick={() => setPage('account')}>
+                Savings account
+              </button>
+              <button aria-current={page === 'fds' ? 'page' : undefined} onClick={() => setPage('fds')}>
+                Fixed deposits
+              </button>
+            </nav>
+            {page === 'account' ? <Dashboard /> : <FixedDeposits />}
+          </>
+        ) : (
+          <AdminPanel />
+        )}
+      </main>
+    </>
   )
 }
 

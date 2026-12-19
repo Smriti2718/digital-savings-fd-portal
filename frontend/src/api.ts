@@ -16,6 +16,11 @@ export interface AccountSummary {
   recentTransactions: Transaction[]
 }
 
+export interface BalancePoint {
+  date: string
+  balance: number
+}
+
 export interface LoginResponse {
   token: string
   expiresAt: string
@@ -161,6 +166,8 @@ export const api = {
     }),
 
   getAccount: () => request<AccountSummary>('/api/account'),
+
+  balanceHistory: () => request<BalancePoint[]>('/api/account/balance-history'),
 
   deposit: (amount: number) =>
     request<Transaction>('/api/account/deposit', {

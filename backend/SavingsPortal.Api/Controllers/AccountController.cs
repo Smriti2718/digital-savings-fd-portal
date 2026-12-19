@@ -17,6 +17,9 @@ public class AccountController(AccountService accounts) : ControllerBase
     [HttpGet]
     public Task<AccountSummaryDto> GetSummary() => accounts.GetSummaryAsync(CustomerId);
 
+    [HttpGet("balance-history")]
+    public Task<List<BalancePointDto>> BalanceHistory() => accounts.BalanceHistoryAsync(CustomerId);
+
     [HttpPost("deposit")]
     public Task<TransactionDto> Deposit(AmountRequest request) => accounts.DepositAsync(CustomerId, request.Amount);
 

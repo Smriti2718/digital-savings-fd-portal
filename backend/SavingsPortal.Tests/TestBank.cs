@@ -43,6 +43,18 @@ public class TestBank
 
     public void AdvanceDays(int days) => Clock.Advance(TimeSpan.FromDays(days));
 
+    public async Task DepositAsync(decimal amount)
+    {
+        await using var db = NewDb();
+        await new AccountService(db, Clock).DepositAsync(CustomerId, amount);
+    }
+
+    public async Task<List<BalancePointDto>> BalanceHistoryAsync()
+    {
+        await using var db = NewDb();
+        return await new AccountService(db, Clock).BalanceHistoryAsync(CustomerId);
+    }
+
     public async Task<FixedDepositDto> OpenFdAsync(decimal amount, int months)
     {
         await using var db = NewDb();
