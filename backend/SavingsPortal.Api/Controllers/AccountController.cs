@@ -1,57 +1,25 @@
-using Microsoft.AspNetCore.Mvc;
-using SavingsPortal.Api.Domain;
-using SavingsPortal.Api.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SavingsPortal.Api.Services;
 
 namespace SavingsPortal.Api.Controllers;
 
 public record AmountRequest(decimal Amount);
 
-[Authorize(Roles = "Customer")]
 [ApiController]
 [Route("api/account")]
+[Authorize(Roles = "Customer")]
 public class AccountController(AccountService accounts) : ControllerBase
 {
-    // The customer id comes ONLY from the signed token, never from the request.
     private int CustomerId => int.Parse(User.FindFirstValue("sub")!);
 
     [HttpGet]
-    public async Task<ActionResult<AccountSummaryDto>> GetSummary()
-    {
-        try
-        {
-            return await accounts.GetSummaryAsync(CustomerId);
-        }
-        catch (DomainException ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
+    public Task<AccountSummaryDto> GetSummary() => accounts.GetSummaryAsync(CustomerId);
 
     [HttpPost("deposit")]
-    public async Task<ActionResult<TransactionDto>> Deposit(AmountRequest request)
-    {
-        try
-        {
-            return await accounts.DepositAsync(CustomerId, request.Amount);
-        }
-        catch (DomainException ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
+    public Task<TransactionDto> Deposit(AmountRequest request) => accounts.DepositAsync(CustomerId, request.Amount);
 
     [HttpPost("withdraw")]
-    public async Task<ActionResult<TransactionDto>> Withdraw(AmountRequest request)
-    {
-        try
-        {
-            return await accounts.WithdrawAsync(CustomerId, request.Amount);
-        }
-        catch (DomainException ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
+    public Task<TransactionDto> Withdraw(AmountRequest request) => accounts.WithdrawAsync(CustomerId, request.Amount);
 }
