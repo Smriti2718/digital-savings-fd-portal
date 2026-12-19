@@ -18,6 +18,7 @@ builder.Services.AddDbContext<BankDbContext>(options =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<FixedDepositService>();
 builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddOpenApi();

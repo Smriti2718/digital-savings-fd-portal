@@ -4,7 +4,7 @@ using SavingsPortal.Api.Domain;
 
 namespace SavingsPortal.Api.Services;
 
-public record TransactionDto(long Id, string Type, decimal Amount, decimal BalanceAfter, string Description, DateTime CreatedAt);
+public record TransactionDto(long Id, string Type, bool IsCredit, decimal Amount, decimal BalanceAfter, string Description, DateTime CreatedAt);
 
 public record AccountSummaryDto(string AccountNumber, decimal Balance, List<TransactionDto> RecentTransactions);
 
@@ -52,6 +52,6 @@ public class AccountService(BankDbContext db, TimeProvider clock)
         ?? throw new DomainException("No savings account found.");
 
     private static TransactionDto ToDto(AccountTransaction t) =>
-        new(t.Id, t.Type.ToString(), t.Amount, t.BalanceAfter, t.Description,
+        new(t.Id, t.Type.ToString(), Ledger.IsCredit(t.Type), t.Amount, t.BalanceAfter, t.Description,
             DateTime.SpecifyKind(t.CreatedAt, DateTimeKind.Utc));
 }
