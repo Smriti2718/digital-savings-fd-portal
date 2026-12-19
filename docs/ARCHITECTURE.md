@@ -1,6 +1,6 @@
 # Architecture
 
-The Savings & FD Portal is a small banking application. Customers use a savings account and open fixed deposits (FDs); bank staff see totals and run interest. This note explains how it is built and why.
+FixWise is a small banking application. Customers use a savings account and open fixed deposits (FDs); bank staff see totals and run interest. This note explains how it is built and why.
 
 ## Overview
 
@@ -103,7 +103,7 @@ Services get the time from .NET's `TimeProvider`, never directly from the system
 ## Deployment options
 
 - **Separate origins (current setup):** the React app and API have different addresses, and the API allows the React origin through CORS.
-- **Same origin:** a reverse proxy serves the React build and forwards `/api` to the API. The browser sees one address, so CORS is not needed. Build the frontend with an empty `VITE_API_URL`.
+- **Same origin (used for hosting):** the API also serves the React build, so the browser sees one address and CORS is not needed. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 For production, I would also add:
 

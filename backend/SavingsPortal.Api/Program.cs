@@ -87,11 +87,19 @@ if (app.Environment.IsDevelopment())
 
 // ---- Request pipeline (order matters) ----
 app.UseExceptionHandler();
-app.UseHttpsRedirection();
+// On by default. Set Https:Redirect to false only for a host that has no HTTPS certificate.
+if (app.Configuration.GetValue("Https:Redirect", true))
+    app.UseHttpsRedirection();
+app.UseStaticFiles();   // the built React app, when it is published with the API
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// An unknown API address is a 404. Any other address opens the React app, if it was published with the API.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
+    app.MapFallbackToFile("index.html");
 
 app.Run();

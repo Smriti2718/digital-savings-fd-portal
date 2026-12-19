@@ -32,7 +32,7 @@ function App() {
         <div>
           <div className="brand">
             <span className="logo">₹</span>
-            <span>Savings &amp; FD Portal</span>
+            <span>FixWise</span>
           </div>
           <div className="who">
             {session.fullName}

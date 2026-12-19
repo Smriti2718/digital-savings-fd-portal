@@ -1,4 +1,6 @@
-# Savings & FD Portal
+# FixWise
+
+**Digital Savings & Fixed Deposit Portal**
 
 A full-stack banking portal where customers manage savings and fixed deposits (FDs), and bank staff run interest and track deposits.
 
@@ -6,6 +8,8 @@ A full-stack banking portal where customers manage savings and fixed deposits (F
 ![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)
 ![React 19](https://img.shields.io/badge/React-19-087EA4)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-2025-A4262C)
+
+**Live demo:** <http://fixwise.doasp.net>. Sign in with a [demo login](#demo-logins). The first visit can take about 30 seconds while the free site wakes up. It has no HTTPS yet, so don't enter real passwords or personal details.
 
 <!-- Demo video: paste your link below, then delete this line and the closing arrow line.
 **Demo video:** [Watch the demo](PASTE_YOUR_VIDEO_LINK_HERE)
@@ -104,7 +108,7 @@ cd frontend && npm run dev
 
 ### Demo logins
 
-These are sample accounts for local use only.
+These are shared sample accounts, for your local copy and the live demo.
 
 | Role | Email | Password |
 | --- | --- | --- |

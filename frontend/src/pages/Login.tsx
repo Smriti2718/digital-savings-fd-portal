@@ -31,7 +31,8 @@ export default function Login({ onLogin }: LoginProps) {
     <main className="login-page">
       <section className="login-intro">
         <span className="logo">₹</span>
-        <h1>Savings &amp; FD Portal</h1>
+        <h1>FixWise</h1>
+        <p className="subtitle">Digital Savings &amp; FD Portal</p>
         <p>Manage your savings account, open fixed deposits and see how your money grows.</p>
       </section>
       <form
