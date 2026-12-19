@@ -15,10 +15,20 @@ public record ClockDto(DateOnly BankDate, double OffsetDays);
 [Authorize(Roles = "Admin")]
 public class AdminController(
     InterestService interest,
+    AdminService admin,
     DemoClock demoClock,
     TimeProvider clock,
     IWebHostEnvironment env) : ControllerBase
 {
+    [HttpGet("customers")]
+    public Task<List<CustomerRowDto>> Customers() => admin.CustomersAsync();
+
+    [HttpGet("fixed-deposits/active")]
+    public Task<List<ActiveFdRowDto>> ActiveFds() => admin.ActiveFdsAsync();
+
+    [HttpGet("reports/deposits")]
+    public Task<DepositReportDto> DepositReport() => admin.DepositReportAsync();
+
     // Manual trigger: same code path as the scheduler.
     [HttpPost("interest/run")]
     public Task<InterestRunDto> RunInterest() =>

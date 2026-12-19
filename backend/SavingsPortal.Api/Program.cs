@@ -35,6 +35,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<FixedDepositService>();
 builder.Services.AddScoped<InterestService>();
+builder.Services.AddScoped<AdminService>();
 builder.Services.AddHostedService<InterestJob>();
 
 // ---- Errors: business-rule errors become 400 { "error": "..." } ----

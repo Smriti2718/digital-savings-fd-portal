@@ -69,6 +69,62 @@ export interface ClosureQuote {
   payoutAmount: number
 }
 
+export interface CustomerRow {
+  id: number
+  fullName: string
+  email: string
+  accountNumber: string
+  balance: number
+  annualInterestRate: number
+  accruedInterest: number
+  activeFdCount: number
+  activeFdPrincipal: number
+  totalDeposits: number
+}
+
+export interface ActiveFdRow {
+  id: number
+  fdNumber: string
+  customerName: string
+  accountNumber: string
+  principal: number
+  annualInterestRate: number
+  tenureMonths: number
+  startDate: string
+  maturityDate: string
+  maturityAmount: number
+  daysToMaturity: number
+}
+
+export interface DepositReport {
+  asOfDate: string
+  customerCount: number
+  totalSavingsBalance: number
+  totalAccruedInterest: number
+  activeFdCount: number
+  totalActiveFdPrincipal: number
+  totalActiveFdMaturityValue: number
+  totalDeposits: number
+}
+
+export interface BankClock {
+  bankDate: string
+  offsetDays: number
+}
+
+export interface InterestRun {
+  id: number
+  runAt: string
+  asOfDate: string
+  triggeredBy: string
+  accountsAccrued: number
+  interestAccrued: number
+  accountsCredited: number
+  interestCredited: number
+  fdsMatured: number
+  fdPayout: number
+}
+
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -135,4 +191,22 @@ export const api = {
 
   closeFd: (id: number) =>
     request<FixedDeposit>(`/api/fixed-deposits/${id}/close`, { method: 'POST' }),
+
+  adminCustomers: () => request<CustomerRow[]>('/api/admin/customers'),
+
+  adminActiveFds: () => request<ActiveFdRow[]>('/api/admin/fixed-deposits/active'),
+
+  adminDepositReport: () => request<DepositReport>('/api/admin/reports/deposits'),
+
+  getClock: () => request<BankClock>('/api/admin/clock'),
+
+  advanceClock: (days: number) =>
+    request<BankClock>('/api/admin/clock/advance', {
+      method: 'POST',
+      body: JSON.stringify({ days }),
+    }),
+
+  runInterest: () => request<InterestRun>('/api/admin/interest/run', { method: 'POST' }),
+
+  interestRuns: () => request<InterestRun[]>('/api/admin/interest/runs'),
 }

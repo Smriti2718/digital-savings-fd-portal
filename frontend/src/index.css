@@ -28,3 +28,7 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; font-
 .warning { border: 2px solid #f59e0b; }
 button.danger { background: #b91c1c; }
 button.small { padding: 4px 10px; font-size: 13px; }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.totals .balance { font-size: 26px; }
+.scroll { overflow-x: auto; }
+.muted + .row { margin-top: 12px; }

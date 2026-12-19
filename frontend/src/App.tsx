@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import FixedDeposits from './pages/FixedDeposits'
+import AdminPanel from './pages/AdminPanel'
 import type { LoginResponse } from './api'
 
 type Page = 'account' | 'fds'
@@ -47,7 +48,7 @@ function App() {
           {page === 'account' ? <Dashboard /> : <FixedDeposits />}
         </>
       ) : (
-        <p>Admin panel coming in Step 8…</p>
+        <AdminPanel />
       )}
     </main>
   )

@@ -64,9 +64,11 @@ public partial class _20261219101751_AddSavingsInterest : Migration
                 table.PrimaryKey("PK_InterestRunLogs", x => x.Id);
             });
 
+        // EXEC: compiled only when it runs, so it also works in the generated db/schema.sql,
+        // where the new columns are added in the same batch.
         migrationBuilder.Sql(
-            "UPDATE SavingsAccounts SET AnnualInterestRate = 3.50, " +
-            "LastAccrualDate = OpenedOn, LastInterestCreditDate = OpenedOn");
+            "EXEC(N'UPDATE SavingsAccounts SET AnnualInterestRate = 3.50, " +
+            "LastAccrualDate = OpenedOn, LastInterestCreditDate = OpenedOn')");
     }
 
     /// <inheritdoc />
