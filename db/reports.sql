@@ -1,4 +1,4 @@
--- Reporting queries for the Savings & FD Portal (T-SQL, SQL Server 2022). Read-only.
+-- Reporting queries for the Savings & FD Portal (T-SQL, SQL Server). Read-only.
 -- @AsOf is today's date in India. The demo clock lives inside the API, so it does not affect these queries.
 SET NOCOUNT ON;
 
