@@ -112,15 +112,3 @@ The tests do not need Docker or a database.
 
 - [`db/schema.sql`](db/schema.sql) creates the tables. It is generated from the EF Core migrations and is safe to run again.
 - [`db/reports.sql`](db/reports.sql) has read-only reports: an FD maturity check, interest accrued but not yet credited, and deposits per customer.
-
-## Demo script
-
-**Before the demo**
-
-1. Open Docker Desktop and run `docker start savings-sql`.
-2. Optional: start with a clean database. Stop the API first. **This permanently deletes all data in the local database.**
-
-   ```bash
-   dotnet ef database drop --force --project backend/SavingsPortal.Api
-   dotnet ef database update --project backend/SavingsPortal.Api
-   ```
